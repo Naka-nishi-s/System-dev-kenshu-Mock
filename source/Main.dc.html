@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>現場アプリ 毎朝の点検</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F6B5C}a:hover{color:#0A4D42}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F5F3; font-family: 'Noto Sans JP', sans-serif; color: #1C2321; position: relative; overflow: hidden; display: flex; flex-direction: column">
+
+<div style="background: #1C2321; color: #FFFFFF; padding: 20px 20px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<div style="font-size: 13px; color: #C9D1CE">第1工場 ライン2 ／ 佐藤（若手）</div>
+<button onClick="{{ toggleConn }}" style="{{ connStyle }}">{{ connLabel }}</button>
+</div>
+<div style="font-size: 20px; font-weight: 700">{{ headerTitle }}</div>
+</div>
+
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="background: #FFFFFF; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; border: 1px solid #E1E4E1">
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 500">今日の点検</span><span>{{ doneCount }} / {{ totalCount }} 台 完了</span></div>
+<div style="height: 8px; background: #E1E4E1; border-radius: 4px; overflow: hidden"><div style="{{ progressStyle }}"></div></div>
+<sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 12px; color: #9A3412">未送信 {{ pending }} 件：Wi-Fi圏に入ると自動で送信します</div>
+</sc-if>
+</div>
+<button onClick="{{ scanNext }}" style="height: 64px; border: none; border-radius: 12px; background: #0F6B5C; color: #FFFFFF; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>
+設備のQRコードを読み取る
+</button>
+<div style="font-size: 13px; color: #5B6663">または一覧から選ぶ</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ eqList }}" as="eq" hint-placeholder-count="5">
+<button onClick="{{ eq.open }}" style="min-height: 60px; background: #FFFFFF; border: 1px solid #E1E4E1; border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; text-align: left; cursor: pointer; color: #1C2321">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">{{ eq.name }}</span><span style="font-size: 12px; color: #5B6663">{{ eq.code }}</span></span>
+<span style="{{ eq.badgeStyle }}">{{ eq.status }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isCheck }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; overflow-y: auto; padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<button onClick="{{ goHome }}" style="background: none; border: none; color: #0F6B5C; font-size: 14px; padding: 8px 0; cursor: pointer">← 一覧に戻る</button>
+<span style="font-size: 12px; color: #5B6663">異常のときだけ押してください</span>
+</div>
+<sc-for list="{{ checkItems }}" as="it" hint-placeholder-count="5">
+<div style="{{ it.cardStyle }}">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">{{ it.label }}</span><span style="font-size: 12px; color: #5B6663">{{ it.hint }}</span></div>
+<button onClick="{{ it.openProc }}" style="flex-shrink: 0; background: #E7F1EE; color: #0A4D42; border: none; border-radius: 6px; font-size: 12px; padding: 6px 10px; cursor: pointer">手順を見る</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button onClick="{{ it.setOk }}" style="{{ it.okStyle }}">正常</button>
+<button onClick="{{ it.setNg }}" style="{{ it.ngStyle }}">異常</button>
+</div>
+<sc-if value="{{ it.isNg }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label style="font-size: 12px; color: #9A3412">状況のメモ（音声入力も可）</label>
+<input type="text" placeholder="例：いつもより音が大きい" style="height: 40px; border: 1px solid #E0B9A4; border-radius: 6px; padding: 0 10px; font-size: 14px; font-family: inherit">
+<div style="font-size: 12px; color: #9A3412">記録すると班長と保全課に通知されます</div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+<button onClick="{{ submit }}" style="height: 56px; border: none; border-radius: 12px; background: #0F6B5C; color: #FFFFFF; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 4px">記録する（異常 {{ ngCount }} 件）</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; padding: 40px 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+<div style="width: 72px; height: 72px; border-radius: 36px; background: #E7F1EE; display: flex; align-items: center; justify-content: center"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0F6B5C" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg></div>
+<div style="font-size: 20px; font-weight: 700">{{ doneTitle }}</div>
+<div style="font-size: 14px; color: #5B6663; line-height: 1.7">{{ doneMsg }}</div>
+<div style="font-size: 13px; color: #5B6663">所要時間 0分48秒</div>
+<button onClick="{{ scanNext }}" style="width: 100%; height: 56px; border: none; border-radius: 12px; background: #0F6B5C; color: #FFFFFF; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 12px">次の設備を読み取る</button>
+<button onClick="{{ goHome }}" style="width: 100%; height: 48px; border: 1px solid #C9D1CE; border-radius: 12px; background: #FFFFFF; color: #1C2321; font-size: 15px; cursor: pointer">一覧に戻る</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ procOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(28,35,33,0.5); display: flex; flex-direction: column; justify-content: flex-end">
+<div style="background: #FFFFFF; border-radius: 16px 16px 0 0; padding: 20px; display: flex; flex-direction: column; gap: 14px; max-height: 80%; overflow-y: auto">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 700">{{ procTitle }}</span><span style="font-size: 12px; color: #5B6663">既存の点検手順書より ／ 端末に保存済み（圏外でも表示）</span></div>
+<button onClick="{{ closeProc }}" aria-label="閉じる" style="width: 44px; height: 44px; border: none; background: #F4F5F3; border-radius: 22px; font-size: 18px; cursor: pointer">×</button>
+</div>
+<div data-picture-slot style="width: 100%; aspect-ratio: 16 / 9; background: #E7ECEA; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #5B6663">点検箇所の写真</div>
+<sc-for list="{{ procSteps }}" as="st" hint-placeholder-count="3">
+<div style="display: flex; gap: 12px; align-items: flex-start">
+<span style="flex-shrink: 0; width: 26px; height: 26px; border-radius: 13px; background: #0F6B5C; color: #FFFFFF; font-size: 13px; display: flex; align-items: center; justify-content: center">{{ st.n }}</span>
+<span style="font-size: 14px; line-height: 1.7">{{ st.text }}</span>
+</div>
+</sc-for>
+<button onClick="{{ closeProc }}" style="height: 52px; border: none; border-radius: 12px; background: #0F6B5C; color: #FFFFFF; font-size: 15px; font-weight: 700; cursor: pointer">確認した</button>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { screen: 'home', eq: null, results: {}, procFor: null, online: false, pending: 0, done: { E1: true, E2: true } };
+  }
+  renderVals() {
+    const s = this.state;
+    const eqs = [
+      { id: 'E1', code: 'PR-201', name: 'プレス機 1号' },
+      { id: 'E2', code: 'PR-202', name: 'プレス機 2号' },
+      { id: 'E3', code: 'CN-210', name: 'NC旋盤 A' },
+      { id: 'E4', code: 'CN-211', name: 'NC旋盤 B' },
+      { id: 'E5', code: 'CV-230', name: '搬送コンベア' }
+    ];
+    const items = [
+      { id: 'i1', label: '油圧計の指示値', hint: '規定範囲 10〜12MPa', steps: ['油圧ユニット正面の圧力計を見る。', '針が緑の帯（10〜12MPa）の中にあるか確かめる。', '帯の外なら「異常」を押し、数値をメモに残す。'] },
+      { id: 'i2', label: '異音・振動', hint: '運転中に耳と手で確認', steps: ['空運転で10秒ほど動かす。', 'モーター部に手を当て、いつもと違う振動がないか確かめる。', '金属がこすれる音、うなる音があれば「異常」。'] },
+      { id: 'i3', label: '作動油の量', hint: 'オイルゲージの上限〜下限', steps: ['タンク側面のオイルゲージを見る。', '油面が上限線と下限線の間にあるか確かめる。', '下限より下なら補充せず「異常」で報告する。'] },
+      { id: 'i4', label: '安全カバーの状態', hint: '外れ・破損がないこと', steps: ['前面と側面のカバーを目で見る。', 'ボルトの緩み、ひび割れがないか確かめる。'] },
+      { id: 'i5', label: '非常停止ボタン', hint: '押して止まること', steps: ['運転中に非常停止ボタンを押す。', '設備が止まることを確かめ、ボタンを回して戻す。'] }
+    ];
+    const res = s.results;
+    const setRes = (id, v) => this.setState({ results: { ...res, [id]: v } });
+    const okOn = 'height: 48px; border-radius: 8px; border: 2px solid #0F6B5C; background: #E7F1EE; color: #0A4D42; font-size: 15px; font-weight: 700; cursor: pointer';
+    const off = 'height: 48px; border-radius: 8px; border: 1px solid #C9D1CE; background: #FFFFFF; color: #5B6663; font-size: 15px; cursor: pointer';
+    const ngOn = 'height: 48px; border-radius: 8px; border: 2px solid #C2410C; background: #FFF1EA; color: #9A3412; font-size: 15px; font-weight: 700; cursor: pointer';
+    const checkItems = items.map((it) => {
+      const ng = res[it.id] === 'ng';
+      return {
+        ...it, isNg: ng,
+        okStyle: ng ? off : okOn, ngStyle: ng ? ngOn : off,
+        cardStyle: 'background: #FFFFFF; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; border: ' + (ng ? '2px solid #C2410C' : '1px solid #E1E4E1'),
+        setOk: () => setRes(it.id, 'ok'), setNg: () => setRes(it.id, 'ng'),
+        openProc: () => this.setState({ procFor: it.id })
+      };
+    });
+    const ngCount = checkItems.filter((x) => x.isNg).length;
+    const open = (id) => this.setState({ screen: 'check', eq: id, results: {} });
+    const eqList = eqs.map((e) => {
+      const d = !!s.done[e.id];
+      return { ...e, status: d ? '完了' : '未点検',
+        badgeStyle: 'font-size: 12px; padding: 4px 10px; border-radius: 12px; ' + (d ? 'background: #E7F1EE; color: #0A4D42' : 'background: #F4F5F3; color: #5B6663; border: 1px solid #C9D1CE'),
+        open: () => open(e.id) };
+    });
+    const doneCount = eqs.filter((e) => s.done[e.id]).length;
+    const cur = eqs.find((e) => e.id === s.eq);
+    const proc = items.find((x) => x.id === s.procFor);
+    const next = eqs.find((e) => !s.done[e.id]) || eqs[0];
+    return {
+      isHome: s.screen === 'home', isCheck: s.screen === 'check', isDone: s.screen === 'done',
+      headerTitle: s.screen === 'home' ? '毎朝の点検' : (cur ? cur.name + '（' + cur.code + '）' : ''),
+      connLabel: s.online ? 'Wi-Fi 接続中' : '圏外（端末に保存）',
+      connStyle: 'border: none; border-radius: 14px; padding: 6px 12px; font-size: 12px; cursor: pointer; ' + (s.online ? 'background: #CDEBE2; color: #0A4D42' : 'background: #FDE3D3; color: #9A3412'),
+      toggleConn: () => this.setState({ online: !s.online, pending: !s.online ? 0 : s.pending }),
+      eqList, doneCount, totalCount: eqs.length,
+      progressStyle: 'height: 100%; background: #0F6B5C; width: ' + Math.round(doneCount / eqs.length * 100) + '%',
+      hasPending: s.pending > 0, pending: s.pending,
+      scanNext: () => open(next.id),
+      goHome: () => this.setState({ screen: 'home' }),
+      checkItems, ngCount,
+      submit: () => this.setState({ screen: 'done', done: { ...s.done, [s.eq]: true }, pending: s.online ? 0 : s.pending + 1 }),
+      doneTitle: '記録しました',
+      doneMsg: s.online ? 'サーバーに送信しました。班長の画面にすぐ反映されます。' : '圏外のため端末に保存しました。Wi-Fiの届く場所に入ると自動で送信します。',
+      procOpen: !!proc, procTitle: proc ? proc.label : '',
+      procSteps: proc ? proc.steps.map((t, i) => ({ n: i + 1, text: t })) : [],
+      closeProc: () => this.setState({ procFor: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

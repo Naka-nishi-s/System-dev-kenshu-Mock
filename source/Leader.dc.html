@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>点検の実施状況（班長）</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F6B5C}a:hover{color:#0A4D42}
+button{font-family:inherit}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:none}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #F4F5F3; font-family: 'Noto Sans JP', sans-serif; color: #1C2321">
+<div style="background: #1C2321; color: #FFFFFF; padding: 14px 32px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between">
+<div style="font-size: 16px; font-weight: 700">設備保全記録</div>
+<nav style="display: flex; flex-wrap: wrap; gap: 20px; font-size: 14px">
+<a href="Search.dc.html" style="color: #C9D1CE; text-decoration: none">過去事例の検索</a>
+<a href="Leader.dc.html" style="color: #FFFFFF; text-decoration: none; border-bottom: 2px solid #5FC4A8; padding-bottom: 4px">点検の実施状況</a>
+<a href="Manager.dc.html" style="color: #C9D1CE; text-decoration: none">工場横断の集計</a>
+<a href="Import.dc.html" style="color: #C9D1CE; text-decoration: none">Excelの取り込み</a>
+</nav>
+<div style="font-size: 13px; color: #C9D1CE">第1工場 ライン2 班長 山本</div>
+</div>
+
+<div style="max-width: 1280px; margin: 0 auto; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 700">今朝の点検（ライン2）</h1>
+<p style="margin: 0; font-size: 14px; color: #5B6663">12月21日（月） 8:42 時点 ／ 圏外で記録された分は、Wi-Fi圏に入りしだい反映されます</p>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+<div style="background: #FFFFFF; border: 1px solid #E1E4E1; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #5B6663">点検済み</span><span style="font-size: 32px; font-weight: 700">18 <span style="font-size: 16px; font-weight: 400; color: #5B6663">/ 24 台</span></span></div>
+<div style="background: #FFF1EA; border: 1px solid #F0C8B4; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #9A3412">異常あり</span><span style="font-size: 32px; font-weight: 700; color: #9A3412">2 <span style="font-size: 16px; font-weight: 400">台</span></span></div>
+<div style="background: #FFFFFF; border: 1px solid #E1E4E1; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #5B6663">未点検</span><span style="font-size: 32px; font-weight: 700">6 <span style="font-size: 16px; font-weight: 400; color: #5B6663">台</span></span></div>
+<div style="background: #FFFFFF; border: 1px solid #E1E4E1; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #5B6663">1台あたりの点検時間</span><span style="font-size: 32px; font-weight: 700">52 <span style="font-size: 16px; font-weight: 400; color: #5B6663">秒（平均）</span></span></div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<div style="flex: 1 1 360px; min-width: 0; background: #FFFFFF; border: 1px solid #E1E4E1; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">異常の報告</h2>
+<sc-for list="{{ alerts }}" as="a" hint-placeholder-count="2">
+<div style="border: 1px solid #F0C8B4; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #5B6663"><span>{{ a.time }} ／ {{ a.who }}</span><span>{{ a.code }}</span></div>
+<div style="font-size: 15px; font-weight: 500">{{ a.eq }}：{{ a.item }}</div>
+<div style="font-size: 13px; color: #9A3412">メモ「{{ a.memo }}」</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<button onClick="{{ a.req }}" style="{{ a.btnStyle }}">{{ a.btnLabel }}</button>
+<a href="Search.dc.html" style="font-size: 13px">似た過去事例を見る</a>
+</div>
+</div>
+</sc-for>
+</div>
+
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">設備ごとの状況</h2>
+<div style="overflow-x: auto; background: #FFFFFF; border: 1px solid #E1E4E1; border-radius: 12px">
+<table class="t" style="width: 100%; min-width: 560px; font-size: 13px">
+<thead>
+<tr>
+<th scope="col" style="width: 16%; text-align: left; padding: 11px 14px; border-bottom: 1px solid #E1E4E1; color: #5B6663; font-weight: 500">設備番号</th>
+<th scope="col" style="width: 26%; text-align: left; padding: 11px 14px; border-bottom: 1px solid #E1E4E1; color: #5B6663; font-weight: 500">設備</th>
+<th scope="col" style="width: 18%; text-align: left; padding: 11px 14px; border-bottom: 1px solid #E1E4E1; color: #5B6663; font-weight: 500">状態</th>
+<th scope="col" style="width: 20%; text-align: left; padding: 11px 14px; border-bottom: 1px solid #E1E4E1; color: #5B6663; font-weight: 500">点検者</th>
+<th scope="col" style="width: 20%; text-align: left; padding: 11px 14px; border-bottom: 1px solid #E1E4E1; color: #5B6663; font-weight: 500">時刻</th>
+</tr>
+</thead>
+<tbody>
+<tr><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">PR-201</td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">プレス機 1号</td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE"><span style="font-size: 12px; padding: 3px 10px; border-radius: 10px; background: #E7F1EE; color: #0A4D42">正常</span></td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">佐藤</td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">8:05</td></tr>
+<tr><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">PR-202</td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">プレス機 2号</td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE"><span style="font-size: 12px; padding: 3px 10px; border-radius: 10px; background: #FFF1EA; color: #9A3412; font-weight: 700">異常あり</span></td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">佐藤</td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">8:07</td></tr>
+<tr><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">CN-210</td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">NC旋盤 A</td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE"><span style="font-size: 12px; padding: 3px 10px; border-radius: 10px; background: #E7F1EE; color: #0A4D42">正常</span></td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">伊藤</td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">8:12</td></tr>
+<tr><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">CN-211</td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">NC旋盤 B</td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE"><span style="font-size: 12px; padding: 3px 10px; border-radius: 10px; background: #FFF1EA; color: #9A3412; font-weight: 700">異常あり</span></td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">伊藤</td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">8:15</td></tr>
+<tr><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">CV-230</td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">搬送コンベア</td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE"><span style="font-size: 12px; padding: 3px 10px; border-radius: 10px; background: #F4F5F3; color: #5B6663; border: 1px solid #C9D1CE">未点検</span></td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">—</td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">—</td></tr>
+<tr><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">WD-240</td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">溶接ロボット</td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE"><span style="font-size: 12px; padding: 3px 10px; border-radius: 10px; background: #FDF6E3; color: #6B4E0B; border: 1px solid #E8D49A">未送信（圏外）</span></td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">中村</td><td style="padding: 11px 14px; border-bottom: 1px solid #EEF0EE">8:20</td></tr>
+</tbody>
+</table>
+</div>
+<div style="font-size: 12px; color: #5B6663">ほか18台は正常。表は異常・未点検を上に並べています。</div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { req: {} };
+  }
+  renderVals() {
+    const s = this.state;
+    const list = [
+      { id: 'a1', time: '8:07', who: '佐藤', code: 'PR-202', eq: 'プレス機 2号', item: '異音・振動', memo: 'いつもより音が大きい' },
+      { id: 'a2', time: '8:15', who: '伊藤', code: 'CN-211', eq: 'NC旋盤 B', item: '作動油の量', memo: '下限線より少し下' }
+    ];
+    const alerts = list.map((a) => {
+      const done = !!s.req[a.id];
+      return { ...a, btnLabel: done ? '保全課に依頼済み' : '保全課に点検を依頼',
+        btnStyle: 'height: 40px; padding: 0 16px; border-radius: 8px; font-size: 13px; cursor: pointer; ' + (done ? 'background: #E7F1EE; color: #0A4D42; border: 1px solid #9FCFC0' : 'background: #C2410C; color: #FFFFFF; border: none; font-weight: 700'),
+        req: () => this.setState({ req: { ...s.req, [a.id]: !done } }) };
+    });
+    return { alerts };
+  }
+}
+</script>
+</body>
+</html>

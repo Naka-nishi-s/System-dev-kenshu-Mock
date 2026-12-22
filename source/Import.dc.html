@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Excelの取り込み</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F6B5C}a:hover{color:#0A4D42}
+button,input,select{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #F4F5F3; font-family: 'Noto Sans JP', sans-serif; color: #1C2321">
+<div style="background: #1C2321; color: #FFFFFF; padding: 14px 32px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between">
+<div style="font-size: 16px; font-weight: 700">設備保全記録</div>
+<nav style="display: flex; flex-wrap: wrap; gap: 20px; font-size: 14px">
+<a href="Search.dc.html" style="color: #C9D1CE; text-decoration: none">過去事例の検索</a>
+<a href="Leader.dc.html" style="color: #C9D1CE; text-decoration: none">点検の実施状況</a>
+<a href="Manager.dc.html" style="color: #C9D1CE; text-decoration: none">工場横断の集計</a>
+<a href="Import.dc.html" style="color: #FFFFFF; text-decoration: none; border-bottom: 2px solid #5FC4A8; padding-bottom: 4px">Excelの取り込み</a>
+</nav>
+<div style="font-size: 13px; color: #C9D1CE">保全課 田中（管理者）</div>
+</div>
+
+<div style="max-width: 1280px; margin: 0 auto; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 700">Excelの記録を取り込む</h1>
+<p style="margin: 0; font-size: 14px; color: #5B6663">担当者ごとの修理記録や、工場ごとの点検表を取り込み、設備IDと症状の分類をそろえて保存します。</p>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ steps }}" as="st" hint-placeholder-count="4">
+<div style="{{ st.style }}"><span style="{{ st.numStyle }}">{{ st.n }}</span>{{ st.label }}</div>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<div style="flex: 999 1 600px; min-width: 0; background: #FFFFFF; border: 1px solid #E1E4E1; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 18px">
+
+<sc-if value="{{ s1 }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 500">取り込む記録の種類</span>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<sc-for list="{{ kinds }}" as="k" hint-placeholder-count="2">
+<button onClick="{{ k.pick }}" style="{{ k.style }}"><span style="font-size: 15px; font-weight: 700">{{ k.label }}</span><span style="font-size: 12px">{{ k.sub }}</span></button>
+</sc-for>
+</div>
+</div>
+<div style="border: 2px dashed #9AA6A2; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; background: #FAFBFA">
+<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#5B6663" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+<span style="font-size: 14px">Excelファイル（.xlsx / .xls / .csv）をここに置く</span>
+<button style="height: 40px; padding: 0 16px; border: 1px solid #C9D1CE; border-radius: 8px; background: #FFFFFF; font-size: 13px; cursor: pointer">ファイルを選ぶ</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; color: #5B6663">選んだファイル</span>
+<sc-for list="{{ files }}" as="f" hint-placeholder-count="3">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1px solid #E1E4E1; border-radius: 8px; padding: 10px 14px; font-size: 14px">
+<span style="display: flex; gap: 10px; align-items: center"><span style="font-size: 11px; padding: 3px 6px; border-radius: 4px; background: #E3F0E6; color: #1E5631">XLSX</span>{{ f.name }}</span>
+<span style="font-size: 13px; color: #5B6663">{{ f.rows }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 16px; font-weight: 700">列の対応づけ：鈴木_修理記録.xlsx</span>
+<span style="font-size: 13px; color: #5B6663">Excelの列が、システムのどの項目にあたるかを決めます。見出しの名前から自動で推定しています。</span>
+</div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) minmax(0, 1.2fr); gap: 10px 12px; align-items: center; font-size: 14px">
+<span style="font-size: 12px; color: #5B6663">Excelの列</span><span></span><span style="font-size: 12px; color: #5B6663">システムの項目</span><span style="font-size: 12px; color: #5B6663">1行目の例</span>
+<sc-for list="{{ maps }}" as="m" hint-placeholder-count="7">
+<span style="padding: 10px 12px; background: #F4F5F3; border-radius: 6px">{{ m.col }}</span>
+<span style="color: #5B6663; text-align: center">→</span>
+<span style="{{ m.fieldStyle }}">{{ m.field }}</span>
+<span style="font-size: 13px; color: #5B6663">{{ m.ex }}</span>
+</sc-for>
+</div>
+<div style="font-size: 12px; color: #5B6663">同じ様式のファイルは、次回から同じ対応づけを使います。</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 16px; font-weight: 700">確認と名寄せ</span>
+<span style="font-size: 13px; color: #5B6663">設備名の書き方の揺れを設備IDにそろえ、症状から分類を推定しました。自信が低いものだけ確認してください。</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<div style="background: #F4F5F3; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #5B6663">読み込んだ行</span><span style="font-size: 22px; font-weight: 700">278</span></div>
+<div style="background: #E7F1EE; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #0A4D42">自動でそろえた</span><span style="font-size: 22px; font-weight: 700; color: #0A4D42">251</span></div>
+<div style="background: #FFF1EA; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #9A3412">確認が必要</span><span style="font-size: 22px; font-weight: 700; color: #9A3412">{{ remain }}</span></div>
+</div>
+<sc-for list="{{ checks }}" as="c" hint-placeholder-count="4">
+<div style="{{ c.boxStyle }}">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12px; color: #5B6663"><span>{{ c.file }} ／ {{ c.row }}行目</span><span>{{ c.reason }}</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; font-size: 14px">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #5B6663">Excelの記載</span><span>{{ c.raw }}</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #5B6663">そろえた結果（候補）</span><span style="font-weight: 500">{{ c.guess }}</span></div>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button onClick="{{ c.ok }}" style="{{ c.okStyle }}">{{ c.okLabel }}</button>
+<button style="height: 36px; padding: 0 12px; border: 1px solid #C9D1CE; border-radius: 8px; background: #FFFFFF; font-size: 13px; cursor: pointer">別の候補を選ぶ</button>
+</div>
+</div>
+</sc-for>
+<div style="font-size: 12px; color: #5B6663">残りの確認は後からでもできます。確認待ちの行も取り込まれ、「要確認」の印がつきます。</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ s4 }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px">
+<div style="width: 56px; height: 56px; border-radius: 28px; background: #E7F1EE; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0F6B5C" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg></div>
+<span style="font-size: 20px; font-weight: 700">278件を取り込みました</span>
+<span style="font-size: 14px; color: #5B6663; line-height: 1.7">検索と集計にすぐ反映されます。各記録には元のファイル名と行番号を残しているので、あとから元のExcelと照らし合わせられます。</span>
+<a href="Search.dc.html" style="height: 44px; padding: 0 18px; border-radius: 8px; background: #0F6B5C; color: #FFFFFF; font-size: 14px; display: flex; align-items: center; text-decoration: none">取り込んだ記録を検索する</a>
+</div>
+</sc-if>
+
+<div style="display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid #EEF0EE; padding-top: 16px">
+<button onClick="{{ back }}" style="{{ backStyle }}">戻る</button>
+<button onClick="{{ next }}" style="{{ nextStyle }}">{{ nextLabel }}</button>
+</div>
+</div>
+
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="background: #FFFFFF; border: 1px solid #E1E4E1; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">この画面の使いどころ</h2>
+<div style="font-size: 13px; line-height: 1.7"><span style="font-weight: 500">PoCの開始時：</span>担当者ごとの修理記録Excelを一度に取り込み、過去事例を検索できるようにする</div>
+<div style="font-size: 13px; line-height: 1.7"><span style="font-weight: 500">PoCの期間中：</span>試行しない工場の点検表を月に1回取り込み、工場横断の集計に使う</div>
+<div style="font-size: 13px; line-height: 1.7"><span style="font-weight: 500">本格導入の後：</span>入力はアプリに一本化。ここは残った古いExcelの移行にだけ使う</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E1E4E1; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">取り込みの履歴</h2>
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span>高橋_故障メモ.xlsx</span><span style="color: #5B6663">12/18 ／ 88件</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span>第2工場_点検表_11月.xlsx</span><span style="color: #5B6663">12/02 ／ 3,000件</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span>第3工場_点検表_11月.xlsx</span><span style="color: #5B6663">12/02 ／ 2,400件</span></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { step: 1, kind: 'repair', ok: {} };
+  }
+  renderVals() {
+    const s = this.state;
+    const labels = ['ファイルを選ぶ', '列の対応づけ', '確認と名寄せ', '取り込み完了'];
+    const steps = labels.map((l, i) => {
+      const n = i + 1, cur = n === s.step, done = n < s.step;
+      return { n, label: l,
+        style: 'display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 6px; border-radius: 20px; font-size: 13px; ' + (cur ? 'background: #0F6B5C; color: #FFFFFF' : done ? 'background: #E7F1EE; color: #0A4D42' : 'background: #FFFFFF; color: #5B6663; border: 1px solid #E1E4E1'),
+        numStyle: 'width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; ' + (cur ? 'background: #FFFFFF; color: #0F6B5C' : done ? 'background: #0F6B5C; color: #FFFFFF' : 'background: #F4F5F3; color: #5B6663') };
+    });
+    const kinds = [
+      { id: 'repair', label: '故障・修理記録', sub: '担当者ごとのExcel' },
+      { id: 'check', label: '点検表', sub: '工場ごとの様式' }
+    ].map((k) => ({ ...k, pick: () => this.setState({ kind: k.id }),
+      style: 'min-width: 200px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 16px; border-radius: 10px; cursor: pointer; text-align: left; ' + (s.kind === k.id ? 'border: 2px solid #0F6B5C; background: #E7F1EE; color: #0A4D42' : 'border: 1px solid #C9D1CE; background: #FFFFFF; color: #1C2321') }));
+    const files = s.kind === 'repair'
+      ? [{ name: '鈴木_修理記録.xlsx', rows: '126行' }, { name: '田中_修理履歴2025.xlsx', rows: '64行' }, { name: '伊藤_故障対応.xlsx', rows: '88行' }]
+      : [{ name: '第2工場_点検表_12月.xlsx', rows: '3,100行' }, { name: '第3工場_点検表_12月.xlsx', rows: '2,480行' }];
+    const ok = 'padding: 10px 12px; border: 1px solid #9FCFC0; background: #E7F1EE; color: #0A4D42; border-radius: 6px';
+    const skip = 'padding: 10px 12px; border: 1px solid #E1E4E1; background: #FFFFFF; color: #5B6663; border-radius: 6px';
+    const maps = [
+      { col: '日付', field: '発生日', ex: 'R6.9.2', note: 1 },
+      { col: '機械', field: '設備（名寄せして設備IDへ）', ex: '1号プレス', note: 1 },
+      { col: '内容', field: '症状', ex: 'シリンダ下から油にじみ', note: 1 },
+      { col: '原因', field: '原因', ex: 'パッキン劣化', note: 1 },
+      { col: '対応', field: '処置', ex: 'パッキン交換', note: 1 },
+      { col: '停止(h)', field: 'ライン停止（時間を分に変換）', ex: '2.2', note: 1 },
+      { col: '備考', field: '取り込まない', ex: '部品は在庫あり', note: 0 }
+    ].map((m) => ({ ...m, fieldStyle: m.note ? ok : skip }));
+    const raw = [
+      { id: 'c1', file: '鈴木_修理記録.xlsx', row: 14, raw: '設備：「プレス1」', guess: 'PR-201 プレス機 1号', reason: '設備名が短い' },
+      { id: 'c2', file: '鈴木_修理記録.xlsx', row: 31, raw: '症状：「ガタつき音あり、たまに止まる」', guess: '分類：異音（停止の可能性も）', reason: '分類が2つに当てはまる' },
+      { id: 'c3', file: '伊藤_故障対応.xlsx', row: 7, raw: '設備：「旋盤（奥）」', guess: 'CN-211 NC旋盤 B', reason: '設備名から1台に決めきれない' },
+      { id: 'c4', file: '田中_修理履歴2025.xlsx', row: 52, raw: '日付：「先週火曜」', guess: '日付不明（ファイルの更新日から推定：2025/06/10）', reason: '日付の書き方が不正' }
+    ];
+    const checks = raw.map((c) => {
+      const done = !!s.ok[c.id];
+      return { ...c, okLabel: done ? '確定済み' : 'この候補で確定',
+        okStyle: 'height: 36px; padding: 0 12px; border-radius: 8px; font-size: 13px; cursor: pointer; ' + (done ? 'background: #E7F1EE; color: #0A4D42; border: 1px solid #9FCFC0' : 'background: #0F6B5C; color: #FFFFFF; border: none'),
+        boxStyle: 'border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; ' + (done ? 'border: 1px solid #9FCFC0; background: #F7FBF9' : 'border: 1px solid #F0C8B4; background: #FFFFFF'),
+        ok: () => this.setState({ ok: { ...s.ok, [c.id]: !done } }) };
+    });
+    const remain = 27 - Object.keys(s.ok).filter((k) => s.ok[k]).length;
+    const nextLabels = ['次へ：列の対応づけ', '次へ：確認と名寄せ', '取り込む', '最初に戻る'];
+    return {
+      steps, kinds, files, maps, checks, remain,
+      s1: s.step === 1, s2: s.step === 2, s3: s.step === 3, s4: s.step === 4,
+      nextLabel: nextLabels[s.step - 1],
+      next: () => this.setState(s.step === 4 ? { step: 1, ok: {} } : { step: s.step + 1 }),
+      back: () => this.setState({ step: Math.max(1, s.step - 1) }),
+      nextStyle: 'height: 48px; padding: 0 24px; border: none; border-radius: 8px; background: #0F6B5C; color: #FFFFFF; font-size: 15px; font-weight: 700; cursor: pointer',
+      backStyle: 'height: 48px; padding: 0 20px; border: 1px solid #C9D1CE; border-radius: 8px; background: #FFFFFF; font-size: 14px; cursor: pointer; ' + (s.step === 1 ? 'visibility: hidden' : '')
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+/* 共通の色（値は source/ のインラインstyleのまま） */
+:root {
+  --bg: #F4F5F3;
+  --text: #1C2321;
+  --text-sub: #5B6663;
+  --header-bg: #1C2321;
+  --header-text: #FFFFFF;
+  --header-text-sub: #C9D1CE;
+  --header-active: #5FC4A8;
+  --primary: #0F6B5C;
+  --primary-light: #E7F1EE;
+  --primary-dark: #0A4D42;
+  --alert: #C2410C;
+  --alert-light: #FFF1EA;
+  --alert-text: #9A3412;
+  --border: #E1E4E1;
+  --border-input: #C9D1CE;
+}
+
+/* source/ の <helmet><style> にあった全体のスタイル */
+body { margin: 0; }
+a { color: #0F6B5C; }
+a:hover { color: #0A4D42; }
+button, input, select, textarea { font-family: inherit; }
+.t { border-collapse: separate; border-spacing: 0; overflow: clip; }
+.t tbody tr:last-child td, .t tbody tr:last-child th { border-bottom: none; }
+.t tfoot td, .t tfoot th { border-top: 1px solid #C9D1CE; }
+
+/* キーボード操作で今どこにいるかが分かるように */
+:focus-visible { outline: 2px solid #0F6B5C; outline-offset: 2px; }
+
+/* /field：PCの幅ではスマホの枠、500px未満では全画面 */
+.field-stage {
+  min-height: 100vh;
+  background: #D9DEDB;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 0;
+  box-sizing: border-box;
+  font-family: 'Noto Sans JP', sans-serif;
+}
+.field-back { font-size: 14px; }
+.field-phone { width: 390px; height: 844px; border-radius: 32px; overflow: hidden; box-shadow: 0 8px 32px rgba(28, 35, 33, 0.18); }
+@media (max-width: 499px) {
+  .field-stage { padding: 0; gap: 0; justify-content: flex-start; }
+  .field-back { display: none; }
+  .field-phone { width: 100%; height: 100dvh; border-radius: 0; box-shadow: none; }
+  .field-phone > .field-app { width: 100% !important; height: 100% !important; }
+}
+
+/* トップページのカード：PCで3列、スマホで1列 */
+.top-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 899px) { .top-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 599px) { .top-grid { grid-template-columns: minmax(0, 1fr); } }

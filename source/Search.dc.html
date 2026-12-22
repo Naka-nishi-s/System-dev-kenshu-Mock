@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>過去事例の検索</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F6B5C}a:hover{color:#0A4D42}
+button,input,select{font-family:inherit}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:none}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #F4F5F3; font-family: 'Noto Sans JP', sans-serif; color: #1C2321">
+<div style="background: #1C2321; color: #FFFFFF; padding: 14px 32px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between">
+<div style="font-size: 16px; font-weight: 700">設備保全記録</div>
+<nav style="display: flex; flex-wrap: wrap; gap: 20px; font-size: 14px">
+<a href="Search.dc.html" style="color: #FFFFFF; text-decoration: none; border-bottom: 2px solid #5FC4A8; padding-bottom: 4px">過去事例の検索</a>
+<a href="Leader.dc.html" style="color: #C9D1CE; text-decoration: none">点検の実施状況</a>
+<a href="Manager.dc.html" style="color: #C9D1CE; text-decoration: none">工場横断の集計</a>
+<a href="Import.dc.html" style="color: #C9D1CE; text-decoration: none">Excelの取り込み</a>
+</nav>
+<div style="font-size: 13px; color: #C9D1CE">保全課 田中</div>
+</div>
+
+<div style="max-width: 1280px; margin: 0 auto; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 700">過去の故障・修理を探す</h1>
+<p style="margin: 0; font-size: 14px; color: #5B6663">設備と症状で絞り込むと、同じ設備・似た症状の対応がすぐ見つかります。</p>
+</div>
+<a href="Record.dc.html" style="height: 44px; padding: 0 20px; border-radius: 8px; background: #0F6B5C; color: #FFFFFF; font-size: 14px; font-weight: 700; display: flex; align-items: center; text-decoration: none">＋ 故障・修理を記録する</a>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #E1E4E1; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px; flex: 1 1 220px">
+<label for="eqsel" style="font-size: 12px; color: #5B6663">設備</label>
+<select id="eqsel" value="{{ eqFilter }}" onChange="{{ onEq }}" style="height: 44px; border: 1px solid #C9D1CE; border-radius: 8px; padding: 0 10px; font-size: 14px; background: #FFFFFF">
+<option value="all">すべての設備</option>
+<option value="PR-201">PR-201 プレス機 1号</option>
+<option value="PR-202">PR-202 プレス機 2号</option>
+<option value="CN-210">CN-210 NC旋盤 A</option>
+<option value="CV-230">CV-230 搬送コンベア</option>
+</select>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; flex: 3 1 320px">
+<label for="kw" style="font-size: 12px; color: #5B6663">症状・キーワード</label>
+<input id="kw" type="text" value="{{ kw }}" onChange="{{ onKw }}" placeholder="例：異音、油漏れ、ソレノイド" style="height: 44px; border: 1px solid #C9D1CE; border-radius: 8px; padding: 0 12px; font-size: 14px">
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<span style="font-size: 12px; color: #5B6663; margin-right: 4px">症状の分類</span>
+<sc-for list="{{ cats }}" as="c" hint-placeholder-count="6">
+<button onClick="{{ c.pick }}" style="{{ c.style }}">{{ c.label }}</button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; color: #5B6663">{{ countLabel }}</div>
+<div style="overflow-x: auto; background: #FFFFFF; border: 1px solid #E1E4E1; border-radius: 12px">
+<table class="t" style="width: 100%; min-width: 640px; font-size: 13px">
+<thead>
+<tr>
+<th scope="col" style="width: 13%; text-align: left; padding: 12px 14px; border-bottom: 1px solid #E1E4E1; color: #5B6663; font-weight: 500">発生日</th>
+<th scope="col" style="width: 20%; text-align: left; padding: 12px 14px; border-bottom: 1px solid #E1E4E1; color: #5B6663; font-weight: 500">設備</th>
+<th scope="col" style="width: 12%; text-align: left; padding: 12px 14px; border-bottom: 1px solid #E1E4E1; color: #5B6663; font-weight: 500">分類</th>
+<th scope="col" style="width: 35%; text-align: left; padding: 12px 14px; border-bottom: 1px solid #E1E4E1; color: #5B6663; font-weight: 500">症状</th>
+<th scope="col" style="width: 10%; text-align: right; padding: 12px 14px; border-bottom: 1px solid #E1E4E1; color: #5B6663; font-weight: 500">停止</th>
+<th scope="col" style="width: 10%; text-align: left; padding: 12px 14px; border-bottom: 1px solid #E1E4E1; color: #5B6663; font-weight: 500">元データ</th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+<tr style="{{ r.rowStyle }}">
+<td style="padding: 12px 14px; border-bottom: 1px solid #EEF0EE">{{ r.date }}</td>
+<td style="padding: 12px 14px; border-bottom: 1px solid #EEF0EE"><button onClick="{{ r.pick }}" style="background: none; border: none; padding: 0; text-align: left; color: #0F6B5C; font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: underline">{{ r.eqName }}</button></td>
+<td style="padding: 12px 14px; border-bottom: 1px solid #EEF0EE">{{ r.cat }}</td>
+<td style="padding: 12px 14px; border-bottom: 1px solid #EEF0EE">{{ r.symptom }}</td>
+<td style="padding: 12px 14px; border-bottom: 1px solid #EEF0EE; text-align: right; white-space: nowrap">{{ r.stop }}</td>
+<td style="padding: 12px 14px; border-bottom: 1px solid #EEF0EE"><span style="{{ r.srcStyle }}">{{ r.src }}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<div style="font-size: 12px; color: #5B6663">「Excel移行」は、担当者ごとのExcelから取り込んだ過去の記録です。<a href="Import.dc.html">取り込み画面を見る</a></div>
+</div>
+
+<div style="flex: 1 1 340px; min-width: 0; background: #FFFFFF; border: 1px solid #E1E4E1; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{ hasSel }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12px; color: #5B6663">{{ sel.date }} ／ 担当 {{ sel.who }}</span>
+<span style="font-size: 18px; font-weight: 700">{{ sel.eqName }}</span>
+<span style="font-size: 14px">{{ sel.symptom }}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px; background: #F4F5F3; border-radius: 8px"><span style="font-size: 12px; color: #5B6663">原因</span><span style="font-size: 14px; line-height: 1.7">{{ sel.cause }}</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px; background: #E7F1EE; border-radius: 8px"><span style="font-size: 12px; color: #0A4D42">処置</span><span style="font-size: 14px; line-height: 1.7">{{ sel.action }}</span></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; font-size: 13px">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="color: #5B6663; font-size: 12px">ライン停止</span><span>{{ sel.stop }}</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="color: #5B6663; font-size: 12px">交換部品</span><span>{{ sel.parts }}</span></div>
+</div>
+<a href="Record.dc.html" style="height: 44px; border: 1px solid #0F6B5C; border-radius: 8px; background: #FFFFFF; color: #0F6B5C; font-size: 14px; display: flex; align-items: center; justify-content: center; text-decoration: none">この対応を参考に記録をつくる</a>
+</div>
+</sc-if>
+<sc-if value="{{ noSel }}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 14px; color: #5B6663; line-height: 1.7">一覧の設備名を押すと、原因と処置の詳細がここに出ます。</div>
+</sc-if>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":840}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { eq: 'all', kw: '', cat: 'すべて', sel: 'r1' };
+  }
+  renderVals() {
+    const s = this.state;
+    const data = [
+      { id: 'r1', date: '2026/11/18', code: 'PR-201', eqName: 'PR-201 プレス機 1号', cat: '異音', symptom: '下降時にキーンという高い音', cause: '油圧ポンプの吸込みフィルタの目詰まり', action: 'フィルタを清掃・交換。作動油を規定量まで補充。', stop: '45分', parts: '吸込みフィルタ', who: '田中', src: 'アプリ' },
+      { id: 'r2', date: '2026/09/02', code: 'PR-201', eqName: 'PR-201 プレス機 1号', cat: '油漏れ', symptom: 'シリンダ下部から油がにじむ', cause: 'シリンダのパッキン劣化', action: 'パッキン交換。漏れた油を清掃し、30分運転して再確認。', stop: '2時間10分', parts: 'Uパッキン', who: '鈴木', src: 'Excel移行' },
+      { id: 'r3', date: '2026/06/21', code: 'PR-202', eqName: 'PR-202 プレス機 2号', cat: '異音', symptom: 'モーターからうなり音', cause: 'モーター軸受の摩耗', action: '軸受を交換。振動値を測定し基準内を確認。', stop: '3時間', parts: '軸受 6205', who: '田中', src: 'Excel移行' },
+      { id: 'r4', date: '2026/05/12', code: 'CN-210', eqName: 'CN-210 NC旋盤 A', cat: '動作不良', symptom: 'チャックが閉じきらない', cause: 'チャック用ソレノイドバルブの作動不良', action: 'ソレノイドバルブを交換。', stop: '1時間30分', parts: 'ソレノイドバルブ', who: '高橋', src: 'Excel移行' },
+      { id: 'r5', date: '2026/03/30', code: 'PR-201', eqName: 'PR-201 プレス機 1号', cat: '異音', symptom: '上昇時にカタカタ音', cause: 'ガイドのボルトの緩み', action: 'ボルトを規定トルクで締め直し。', stop: '20分', parts: 'なし', who: '鈴木', src: 'Excel移行' },
+      { id: 'r6', date: '2026/02/08', code: 'CV-230', eqName: 'CV-230 搬送コンベア', cat: '停止', symptom: '運転中に突然停止', cause: 'モーターの過負荷（ベルトの蛇行で負荷増）', action: 'ベルトの張りと位置を調整。過負荷リレーを復帰。', stop: '1時間', parts: 'なし', who: '高橋', src: 'Excel移行' },
+      { id: 'r7', date: '2025/12/15', code: 'CN-210', eqName: 'CN-210 NC旋盤 A', cat: '温度異常', symptom: '主軸の温度が高い警告', cause: '冷却ファンの故障', action: '冷却ファンを交換。', stop: '2時間', parts: '冷却ファン', who: '田中', src: 'Excel移行' },
+      { id: 'r8', date: '2025/10/03', code: 'PR-202', eqName: 'PR-202 プレス機 2号', cat: '油漏れ', symptom: '配管の継手から油漏れ', cause: '継手の締め付け不足', action: '継手を締め直し、シールテープを巻き直し。', stop: '40分', parts: 'シールテープ', who: '鈴木', src: 'Excel移行' }
+    ];
+    const kw = (s.kw || '').trim();
+    const rowsRaw = data.filter((d) => (s.eq === 'all' || d.code === s.eq) && (s.cat === 'すべて' || d.cat === s.cat) && (!kw || (d.symptom + d.cause + d.action + d.cat).indexOf(kw) >= 0));
+    const catList = ['すべて', '異音', '油漏れ', '動作不良', '温度異常', '停止'];
+    const cats = catList.map((c) => ({ label: c, pick: () => this.setState({ cat: c }),
+      style: 'height: 36px; padding: 0 14px; border-radius: 18px; font-size: 13px; cursor: pointer; ' + (s.cat === c ? 'background: #0F6B5C; color: #FFFFFF; border: 1px solid #0F6B5C' : 'background: #FFFFFF; color: #1C2321; border: 1px solid #C9D1CE') }));
+    const rows = rowsRaw.map((d) => ({ ...d, pick: () => this.setState({ sel: d.id }),
+      rowStyle: d.id === s.sel ? 'background: #F0F7F4' : 'background: #FFFFFF',
+      srcStyle: 'font-size: 11px; padding: 3px 8px; border-radius: 10px; white-space: nowrap; ' + (d.src === 'アプリ' ? 'background: #E7F1EE; color: #0A4D42' : 'background: #F1EEE6; color: #5C4A1E') }));
+    const sel = data.find((d) => d.id === s.sel) || null;
+    return {
+      eqFilter: s.eq, kw: s.kw,
+      onEq: (e) => this.setState({ eq: e.target.value }),
+      onKw: (e) => this.setState({ kw: e.target.value }),
+      cats, rows,
+      countLabel: rows.length + ' 件見つかりました（新しい順）',
+      hasSel: !!sel, noSel: !sel,
+      sel: sel || { date: '', who: '', eqName: '', symptom: '', cause: '', action: '', stop: '', parts: '' }
+    };
+  }
+}
+</script>
+</body>
+</html>

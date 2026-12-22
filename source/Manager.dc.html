@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>工場横断の集計（保全課長）</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F6B5C}a:hover{color:#0A4D42}
+button{font-family:inherit}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:none}
+.t tfoot td,.t tfoot th{border-top:1px solid #C9D1CE}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #F4F5F3; font-family: 'Noto Sans JP', sans-serif; color: #1C2321">
+<div style="background: #1C2321; color: #FFFFFF; padding: 14px 32px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between">
+<div style="font-size: 16px; font-weight: 700">設備保全記録</div>
+<nav style="display: flex; flex-wrap: wrap; gap: 20px; font-size: 14px">
+<a href="Search.dc.html" style="color: #C9D1CE; text-decoration: none">過去事例の検索</a>
+<a href="Leader.dc.html" style="color: #C9D1CE; text-decoration: none">点検の実施状況</a>
+<a href="Manager.dc.html" style="color: #FFFFFF; text-decoration: none; border-bottom: 2px solid #5FC4A8; padding-bottom: 4px">工場横断の集計</a>
+<a href="Import.dc.html" style="color: #C9D1CE; text-decoration: none">Excelの取り込み</a>
+</nav>
+<div style="font-size: 13px; color: #C9D1CE">保全課長 小林</div>
+</div>
+
+<div style="max-width: 1280px; margin: 0 auto; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 700">全工場の点検・故障の集計</h1>
+<p style="margin: 0; font-size: 14px; color: #5B6663">記録から自動で集計しています。月末の手作業による集計は不要です。</p>
+</div>
+<div style="display: flex; gap: 8px; align-items: center">
+<sc-for list="{{ months }}" as="m" hint-placeholder-count="2">
+<button onClick="{{ m.pick }}" style="{{ m.style }}">{{ m.label }}</button>
+</sc-for>
+<button style="height: 40px; padding: 0 16px; border: 1px solid #C9D1CE; border-radius: 8px; background: #FFFFFF; font-size: 13px; cursor: pointer">Excelに出力</button>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+<div style="background: #FFFFFF; border: 1px solid #E1E4E1; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #5B6663">点検の実施率</span><span style="font-size: 32px; font-weight: 700">{{ k.rate }}</span></div>
+<div style="background: #FFFFFF; border: 1px solid #E1E4E1; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #5B6663">点検で見つけた異常</span><span style="font-size: 32px; font-weight: 700">{{ k.abn }}</span></div>
+<div style="background: #FFFFFF; border: 1px solid #E1E4E1; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #5B6663">故障の件数</span><span style="font-size: 32px; font-weight: 700">{{ k.fail }}</span></div>
+<div style="background: #FFFFFF; border: 1px solid #E1E4E1; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #5B6663">突発故障によるライン停止</span><span style="font-size: 32px; font-weight: 700">{{ k.stop }}</span></div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">工場別</h2>
+<div style="overflow-x: auto; background: #FFFFFF; border: 1px solid #E1E4E1; border-radius: 12px">
+<table class="t" style="width: 100%; min-width: 560px; font-size: 14px">
+<thead>
+<tr>
+<th scope="col" style="width: 20%; text-align: left; padding: 12px 14px; border-bottom: 1px solid #E1E4E1; color: #5B6663; font-weight: 500; font-size: 13px">工場</th>
+<th scope="col" style="width: 14%; text-align: right; padding: 12px 14px; border-bottom: 1px solid #E1E4E1; color: #5B6663; font-weight: 500; font-size: 13px">設備数</th>
+<th scope="col" style="width: 18%; text-align: right; padding: 12px 14px; border-bottom: 1px solid #E1E4E1; color: #5B6663; font-weight: 500; font-size: 13px">点検実施率</th>
+<th scope="col" style="width: 16%; text-align: right; padding: 12px 14px; border-bottom: 1px solid #E1E4E1; color: #5B6663; font-weight: 500; font-size: 13px">異常</th>
+<th scope="col" style="width: 14%; text-align: right; padding: 12px 14px; border-bottom: 1px solid #E1E4E1; color: #5B6663; font-weight: 500; font-size: 13px">故障</th>
+<th scope="col" style="width: 18%; text-align: right; padding: 12px 14px; border-bottom: 1px solid #E1E4E1; color: #5B6663; font-weight: 500; font-size: 13px">停止時間</th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row" style="text-align: left; padding: 12px 14px; border-bottom: 1px solid #EEF0EE; font-weight: 500">第1工場</th><td style="text-align: right; padding: 12px 14px; border-bottom: 1px solid #EEF0EE">120</td><td style="text-align: right; padding: 12px 14px; border-bottom: 1px solid #EEF0EE">{{ f1.rate }}</td><td style="text-align: right; padding: 12px 14px; border-bottom: 1px solid #EEF0EE">{{ f1.abn }}</td><td style="text-align: right; padding: 12px 14px; border-bottom: 1px solid #EEF0EE">{{ f1.fail }}</td><td style="text-align: right; padding: 12px 14px; border-bottom: 1px solid #EEF0EE">{{ f1.stop }}</td></tr>
+<tr><th scope="row" style="text-align: left; padding: 12px 14px; border-bottom: 1px solid #EEF0EE; font-weight: 500">第2工場</th><td style="text-align: right; padding: 12px 14px; border-bottom: 1px solid #EEF0EE">100</td><td style="text-align: right; padding: 12px 14px; border-bottom: 1px solid #EEF0EE">{{ f2.rate }}</td><td style="text-align: right; padding: 12px 14px; border-bottom: 1px solid #EEF0EE">{{ f2.abn }}</td><td style="text-align: right; padding: 12px 14px; border-bottom: 1px solid #EEF0EE">{{ f2.fail }}</td><td style="text-align: right; padding: 12px 14px; border-bottom: 1px solid #EEF0EE">{{ f2.stop }}</td></tr>
+<tr><th scope="row" style="text-align: left; padding: 12px 14px; border-bottom: 1px solid #EEF0EE; font-weight: 500">第3工場</th><td style="text-align: right; padding: 12px 14px; border-bottom: 1px solid #EEF0EE">80</td><td style="text-align: right; padding: 12px 14px; border-bottom: 1px solid #EEF0EE">{{ f3.rate }}</td><td style="text-align: right; padding: 12px 14px; border-bottom: 1px solid #EEF0EE">{{ f3.abn }}</td><td style="text-align: right; padding: 12px 14px; border-bottom: 1px solid #EEF0EE">{{ f3.fail }}</td><td style="text-align: right; padding: 12px 14px; border-bottom: 1px solid #EEF0EE">{{ f3.stop }}</td></tr>
+</tbody>
+<tfoot>
+<tr><th scope="row" style="text-align: left; padding: 12px 14px; font-weight: 700">合計</th><td style="text-align: right; padding: 12px 14px; font-weight: 700">300</td><td style="text-align: right; padding: 12px 14px; font-weight: 700">{{ k.rate }}</td><td style="text-align: right; padding: 12px 14px; font-weight: 700">{{ k.abn }}</td><td style="text-align: right; padding: 12px 14px; font-weight: 700">{{ k.fail }}</td><td style="text-align: right; padding: 12px 14px; font-weight: 700">{{ k.stop }}</td></tr>
+</tfoot>
+</table>
+</div>
+<div style="font-size: 12px; color: #5B6663">第2・第3工場の数値は、PoCでは既存の点検表Excelを取り込んで表示する想定です。</div>
+</div>
+
+<div style="flex: 1 1 340px; min-width: 0; background: #FFFFFF; border: 1px solid #E1E4E1; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">故障の症状別</h2>
+<sc-for list="{{ bars }}" as="b" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span>{{ b.label }}</span><span style="font-weight: 500">{{ b.n }} 件</span></div>
+<div style="height: 10px; background: #EEF0EE; border-radius: 5px; overflow: hidden"><div style="{{ b.style }}"></div></div>
+</div>
+</sc-for>
+<div style="border-top: 1px solid #EEF0EE; padding-top: 12px; font-size: 13px; color: #5B6663; line-height: 1.7">故障が多い設備：PR-202 プレス機 2号（3件）。<a href="Search.dc.html">過去事例を見る</a></div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":660}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { m: '12' };
+  }
+  renderVals() {
+    const s = this.state;
+    const D = {
+      '11': { k: { rate: '96.2%', abn: '21 件', fail: '9 件', stop: '8.5 時間' },
+        f1: { rate: '97.1%', abn: '9', fail: '4', stop: '3.5h' }, f2: { rate: '95.8%', abn: '7', fail: '3', stop: '3.0h' }, f3: { rate: '95.3%', abn: '5', fail: '2', stop: '2.0h' },
+        bars: [['異音', 3], ['油漏れ', 2], ['動作不良', 2], ['温度異常', 1], ['停止', 1]] },
+      '12': { k: { rate: '97.4%', abn: '26 件', fail: '7 件', stop: '6.0 時間' },
+        f1: { rate: '98.0%', abn: '12', fail: '3', stop: '2.5h' }, f2: { rate: '97.2%', abn: '8', fail: '2', stop: '2.0h' }, f3: { rate: '96.6%', abn: '6', fail: '2', stop: '1.5h' },
+        bars: [['異音', 3], ['油漏れ', 1], ['動作不良', 1], ['温度異常', 1], ['停止', 1]] }
+    };
+    const d = D[s.m];
+    const max = 4;
+    const months = [{ id: '11', label: '2026年11月' }, { id: '12', label: '2026年12月' }].map((m) => ({ label: m.label,
+      pick: () => this.setState({ m: m.id }),
+      style: 'height: 40px; padding: 0 14px; border-radius: 8px; font-size: 13px; cursor: pointer; ' + (s.m === m.id ? 'background: #0F6B5C; color: #FFFFFF; border: 1px solid #0F6B5C' : 'background: #FFFFFF; color: #1C2321; border: 1px solid #C9D1CE') }));
+    const bars = d.bars.map(([label, n]) => ({ label, n, style: 'height: 100%; background: #0F6B5C; border-radius: 5px; width: ' + Math.round(n / max * 100) + '%' }));
+    return { months, k: d.k, f1: d.f1, f2: d.f2, f3: d.f3, bars };
+  }
+}
+</script>
+</body>
+</html>
